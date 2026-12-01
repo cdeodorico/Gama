@@ -2,9 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<!-- system monospace only; no web fonts -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EDF Explorer</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -93,18 +91,12 @@
       </div>
       <label class="chk"><input type="checkbox" id="searchRe"> regex</label>
 
-      <h3>Appearance</h3>
-      <div class="row2">
-        <select id="themeSel" title="Colour theme">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
-        <select id="fontSel" title="Text size">
-          <option value="s">Small</option>
-          <option value="m">Medium</option>
-          <option value="l">Large</option>
-        </select>
-      </div>
+      <h3>Text size</h3>
+      <select id="fontSel" title="Text size">
+        <option value="s">Small</option>
+        <option value="m">Medium</option>
+        <option value="l">Large</option>
+      </select>
     </aside>
     <div class="aboutbar"><button class="btn sm" id="aboutBtn">About / Help</button></div>
 
@@ -933,7 +925,8 @@ $('mask').onclick=e=>{ if(e.target===$('mask')) closeBrowser(); };
 // ---- appearance (theme + text size), remembered per browser ----
 function setTheme(t){
   document.body.classList.toggle('light', t==='light');
-  $('themeSel').value=t; try{ localStorage.setItem('gama.theme',t); }catch(e){}
+  var sel=$('themeSel'); if(sel) sel.value=t;
+  try{ localStorage.setItem('gama.theme',t); }catch(e){}
 }
 function setFont(sz){
   document.body.classList.remove('fs-s','fs-m','fs-l');
@@ -942,7 +935,7 @@ function setFont(sz){
   ROWH=parseInt(getComputedStyle(document.body).getPropertyValue('--rowh'))||24;
   layout(); render();
 }
-$('themeSel').onchange=e=>setTheme(e.target.value);
+{ const _th=$('themeSel'); if(_th) _th.onchange=e=>setTheme(e.target.value); }
 $('fontSel').onchange=e=>setFont(e.target.value);
 
 // ---- go to line ----
@@ -1746,7 +1739,7 @@ function render(){
       let v=c.get(r); if(v===''||v===undefined||v===null) v='';
       if(c.badge){
         const col=GROUP_COLOR[r[C.grp]]||'#888';
-        html+=`<div class="td" data-k="${c.k}" style="width:${c.w}px"><span class="badge" style="background:${col}">${v}</span></div>`;
+        html+=`<div class="td" data-k="${c.k}" style="width:${c.w}px"><span class="badge" style="color:${col}">${v}</span></div>`;
       } else if(c.k==='idx'){
         const chev=isBlockStart?`<span class="chev open" data-collapse="${r[C.block]}" title="Collapse block ${r[C.block]}">\u25BC</span>`:'';
         const mark=nv?`<span class="flagmark${nv.flag?' on':''}" data-flag="${r[C.idx]}" title="${nv.note?escapeHtml(nv.note):'flagged'}">\u2691</span>`:'';
@@ -1856,8 +1849,8 @@ function toast(msg){
   let t=$('toast');
   if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t);
     t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);'+
-      'background:var(--panel2);border:1px solid var(--line);border-radius:8px;'+
-      'padding:8px 14px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.4)'; }
+      'background:var(--panel);border:1px solid #000;'+
+      'padding:6px 14px;z-index:99'; }
   t.textContent=msg; t.style.display='block';
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display='none',1600);
 }
@@ -2475,8 +2468,6 @@ function paletteActions(){
   }
   add('Timestamps: absolute','View',()=>{$('tsMode').value='abs';$('tsMode').dispatchEvent(new Event('change'));},{always:true});
   add('Timestamps: relative to file start','View',()=>{$('tsMode').value='rel';$('tsMode').dispatchEvent(new Event('change'));},{always:true});
-  add('Theme: dark','View',()=>setTheme('dark'),{always:true});
-  add('Theme: light','View',()=>setTheme('light'),{always:true});
   add('Text size: small','View',()=>setFont('s'),{always:true});
   add('Text size: medium','View',()=>setFont('m'),{always:true});
   add('Text size: large','View',()=>setFont('l'),{always:true});
